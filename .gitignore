@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# Virtual environment
+.venv/
+
+# Environment variables / secrets
+.env
+
+
+
+# Test/cache files
+.pytest_cache/
+
+
+
+
+
+
+
+
+
+
