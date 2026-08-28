@@ -5,8 +5,6 @@ from fastapi import (
     status,
 )
 
-from fastapi.security import OAuth2PasswordRequestForm
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -22,6 +20,7 @@ from models.user import User
 
 from schemas.auth import (
     RegisterRequest,
+    LoginRequest,
     TokenResponse,
 )
 
@@ -79,13 +78,13 @@ def register(
     response_model=TokenResponse,
 )
 def login(
-    form_data: OAuth2PasswordRequestForm = Depends(),
+    request: LoginRequest,
     db: Session = Depends(get_db),
 ):
 
     user = db.scalar(
         select(User).where(
-            User.email == form_data.username
+            User.email == request.username
         )
     )
 
@@ -99,7 +98,7 @@ def login(
         )
 
     if not verify_password(
-        form_data.password,
+        request.password,
         user.password_hash,
     ):
         raise HTTPException(

@@ -8,7 +8,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    username: EmailStr
     password: str
 
 
