@@ -5,7 +5,7 @@ from routers.job_role import router as job_role_router
 from routers.auth import router as auth_router
 from routers.interview import router as interview_router
 from routers.question_answer import router as question_answer_router
-from routers.evaluation import router as evaluation_router
+
 from routers.admin import router as admin_router
 
 
@@ -50,5 +50,4 @@ app.include_router(auth_router)
 app.include_router(job_role_router)
 app.include_router(interview_router)
 app.include_router(question_answer_router)
-app.include_router(evaluation_router)
 app.include_router(admin_router)

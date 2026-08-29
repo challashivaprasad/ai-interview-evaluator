@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -69,30 +70,69 @@ def start_interview(
         started_at=datetime.now(timezone.utc),
     )
 
-    db.add(interview)
-    db.flush()
+    try:
+        db.add(interview)
+        db.flush()
 
-    ai_result = generate_interview_questions(
-        job_role=job_role.name,
-        number_of_questions=5,
-        difficulty="Medium",
-    )
-
-    for question in ai_result["questions"]:
-        question_answer = QuestionAnswer(
-            interview_id=interview.id,
-            question_text=question["question_text"],
-            category=question["category"],
-            difficulty=question["difficulty"],
-            expected_answer=question["expected_answer"],
+        ai_result = generate_interview_questions(
+            job_role=job_role.name,
+            number_of_questions=5,
+            difficulty="Medium",
         )
 
-        db.add(question_answer)
+        if not ai_result or "questions" not in ai_result:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="AI question generation failed",
+            )
 
-    db.commit()
-    db.refresh(interview)
+        questions = ai_result["questions"]
 
-    return interview
+        if len(questions) != 5:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="AI did not generate the required number of questions",
+            )
+
+        for question in questions:
+            required_fields = [
+                "question_text",
+                "category",
+                "difficulty",
+                "expected_answer",
+            ]
+
+            if not all(field in question for field in required_fields):
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="AI generated an invalid question format",
+                )
+
+            question_answer = QuestionAnswer(
+                interview_id=interview.id,
+                question_text=question["question_text"],
+                category=question["category"],
+                difficulty=question["difficulty"],
+                expected_answer=question["expected_answer"],
+            )
+
+            db.add(question_answer)
+
+        db.commit()
+        db.refresh(interview)
+
+        return interview
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Failed to create interview",
+        )
 
 
 @router.get(
@@ -145,8 +185,7 @@ def get_interview(
 
 @router.post(
     "/{interview_id}/finish",
-    response_model=FinalReportResponse,
-    status_code=status.HTTP_201_CREATED,
+    response_model=InterviewResponse,
 )
 def finish_interview(
     interview_id: int,
@@ -177,41 +216,49 @@ def finish_interview(
         )
 
     questions = db.scalars(
-        select(QuestionAnswer).where(
+        select(QuestionAnswer)
+        .where(
             QuestionAnswer.interview_id == interview_id
         )
+        .order_by(QuestionAnswer.id)
     ).all()
 
     if not questions:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Interview has no questions",
+            detail="No questions found for this interview",
         )
 
-    for question in questions:
-        if (
-            question.candidate_answer is None
-            or not question.candidate_answer.strip()
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Please answer all questions before finishing the interview",
-            )
+    unanswered = [
+        question.id
+        for question in questions
+        if not question.candidate_answer
+    ]
 
-    evaluations = []
-
-    for question in questions:
-        evaluation = db.scalar(
-            select(Evaluation).where(
-                Evaluation.question_answer_id == question.id
-            )
+    if unanswered:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"All questions must be answered. Unanswered question IDs: {unanswered}",
         )
 
-        if evaluation is None:
+    try:
+        evaluations = []
+
+        for question in questions:
+            existing_evaluation = db.scalar(
+                select(Evaluation).where(
+                    Evaluation.question_answer_id == question.id
+                )
+            )
+
+            if existing_evaluation:
+                evaluations.append(existing_evaluation)
+                continue
+
             result = evaluate_answer(
                 question=question.question_text,
                 expected_answer=question.expected_answer or "",
-                candidate_answer=question.candidate_answer,
+                candidate_answer=question.candidate_answer or "",
                 category=question.category,
                 difficulty=question.difficulty,
             )
@@ -231,80 +278,95 @@ def finish_interview(
             )
 
             db.add(evaluation)
-            db.flush()
+            evaluations.append(evaluation)
 
-        evaluations.append(evaluation)
+        db.flush()
 
-    count = len(evaluations)
+        if not evaluations:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No evaluations available",
+            )
 
-    overall_score = sum(
-        evaluation.overall_score
-        for evaluation in evaluations
-    ) / count
+        overall_score = sum(
+            evaluation.overall_score
+            for evaluation in evaluations
+        ) / len(evaluations)
 
-    technical_score = sum(
-        evaluation.technical_score
-        for evaluation in evaluations
-    ) / count
+        technical_score = sum(
+            evaluation.technical_score
+            for evaluation in evaluations
+        ) / len(evaluations)
 
-    communication_score = sum(
-        evaluation.communication_score
-        for evaluation in evaluations
-    ) / count
+        communication_score = sum(
+            evaluation.communication_score
+            for evaluation in evaluations
+        ) / len(evaluations)
 
-    strengths = "\n".join(
-        f"- {evaluation.strengths}"
-        for evaluation in evaluations
-        if evaluation.strengths
-    )
-
-    weaknesses = "\n".join(
-        f"- {evaluation.weaknesses}"
-        for evaluation in evaluations
-        if evaluation.weaknesses
-    )
-
-    if overall_score >= 80:
-        recommendation = "Strong candidate"
-    elif overall_score >= 60:
-        recommendation = "Recommended with some improvement"
-    elif overall_score >= 40:
-        recommendation = "Needs improvement"
-    else:
-        recommendation = "Not recommended"
-
-    existing_report = db.scalar(
-        select(FinalReport).where(
-            FinalReport.interview_id == interview.id
+        final_report = db.scalar(
+            select(FinalReport).where(
+                FinalReport.interview_id == interview_id
+            )
         )
-    )
 
-    if existing_report:
+        if final_report is None:
+            strengths = "\n".join(
+                evaluation.strengths
+                for evaluation in evaluations
+                if evaluation.strengths
+            )
+
+            weaknesses = "\n".join(
+                evaluation.weaknesses
+                for evaluation in evaluations
+                if evaluation.weaknesses
+            )
+
+            if overall_score >= 80:
+                recommendation = "Strong candidate"
+            elif overall_score >= 60:
+                recommendation = "Candidate meets expectations"
+            else:
+                recommendation = "Needs improvement"
+
+            final_report = FinalReport(
+                interview_id=interview_id,
+                overall_score=round(overall_score, 2),
+                technical_score=round(technical_score, 2),
+                communication_score=round(communication_score, 2),
+                strengths=strengths or None,
+                weaknesses=weaknesses or None,
+                recommendation=recommendation,
+                created_at=datetime.now(timezone.utc),
+            )
+
+            db.add(final_report)
+
+        interview.status = "completed"
+        interview.completed_at = datetime.now(timezone.utc)
+
+        db.commit()
+        db.refresh(interview)
+
+        return interview
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except SQLAlchemyError:
+        db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Final report already exists",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database error while completing interview",
         )
 
-    report = FinalReport(
-        interview_id=interview.id,
-        overall_score=round(overall_score, 2),
-        technical_score=round(technical_score, 2),
-        communication_score=round(communication_score, 2),
-        strengths=strengths or None,
-        weaknesses=weaknesses or None,
-        recommendation=recommendation,
-        created_at=datetime.now(timezone.utc),
-    )
-
-    db.add(report)
-
-    interview.status = "completed"
-    interview.completed_at = datetime.now(timezone.utc)
-
-    db.commit()
-    db.refresh(report)
-
-    return report
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Failed to evaluate interview answers",
+        )
 
 
 @router.get(
