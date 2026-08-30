@@ -7,6 +7,7 @@ from routers.interview import router as interview_router
 from routers.question_answer import router as question_answer_router
 
 from routers.admin import router as admin_router
+from fastapi.middleware.cors import CORSMiddleware
 
 
 
@@ -28,6 +29,13 @@ app = FastAPI(
     title="AI Interview Evaluator API",
     description="Backend for AI-powered interview evaluation",
     version="1.0.0",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
