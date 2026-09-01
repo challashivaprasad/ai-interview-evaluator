@@ -10,6 +10,10 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 
+from app.security import get_current_user
+from models.user import User
+from schemas.user import UserResponse
+
 from app.security import (
     create_access_token,
     hash_password,
@@ -118,3 +122,12 @@ def login(
         "access_token": access_token,
         "token_type": "bearer",
     }
+    
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
+def get_me(
+    current_user: User = Depends(get_current_user),
+):
+    return current_user

@@ -13,20 +13,17 @@ class AdminCandidateResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True
     )
-    
-    
+
 class AdminInterviewResponse(BaseModel):
     id: int
     user_id: int
     job_role_id: int
+    candidate_name: str
+    candidate_email: str
+    job_role_name: str
     status: str
     started_at: datetime | None
     completed_at: datetime | None
-
-    model_config = ConfigDict(
-        from_attributes=True
-    )
-
 
 class AdminQuestionResponse(BaseModel):
     id: int
@@ -92,3 +89,4 @@ class AdminDashboardResponse(BaseModel):
     average_score: float
     strong_candidates: int
     needs_improvement: int
+    total_job_roles: int
