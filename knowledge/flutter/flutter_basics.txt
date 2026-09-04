@@ -1,0 +1,53 @@
+Flutter Basics
+
+Flutter is a UI framework for building applications from a single codebase.
+
+Flutter applications are written primarily in Dart.
+
+Widget:
+A widget is a fundamental building block of a Flutter user interface.
+
+StatelessWidget:
+A StatelessWidget represents UI that does not maintain mutable state.
+
+StatefulWidget:
+A StatefulWidget can maintain state that changes during the lifetime of the widget.
+
+Build Method:
+The build method describes the widget's user interface.
+
+MaterialApp:
+MaterialApp provides common Material Design functionality for a Flutter application.
+
+Scaffold:
+Scaffold provides a basic visual structure for a screen.
+
+Common widgets include:
+
+Container
+Row
+Column
+Text
+TextField
+ElevatedButton
+ListView
+Card
+AppBar
+
+Row:
+Places children horizontally.
+
+Column:
+Places children vertically.
+
+ListView:
+Displays a scrollable list of widgets.
+
+Navigator:
+Navigator manages routes and navigation between screens.
+
+Future:
+A Future represents a value that may become available asynchronously.
+
+async and await:
+Dart uses async and await for asynchronous programming.

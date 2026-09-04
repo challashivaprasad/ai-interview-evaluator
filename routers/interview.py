@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.rag.retriever import retrieve_relevant_chunks
 from app.security import get_current_user
 
 from models.evaluation import Evaluation
@@ -26,6 +27,18 @@ router = APIRouter(
     prefix="/interviews",
     tags=["Interviews"],
 )
+
+
+knowledge_role_map = {
+    "python developer": "python",
+    "python": "python",
+    "fastapi developer": "fastapi",
+    "fastapi": "fastapi",
+    "sql developer": "sql",
+    "sql": "sql",
+    "flutter developer": "flutter",
+    "flutter": "flutter",
+}
 
 
 @router.post(
@@ -63,6 +76,16 @@ def start_interview(
             detail="You already have an interview in progress for this job role",
         )
 
+    role_name = job_role.name.strip().lower()
+
+    knowledge_role = knowledge_role_map.get(role_name)
+
+    if knowledge_role is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"No knowledge base configured for job role: {job_role.name}",
+        )
+
     interview = Interview(
         user_id=current_user.id,
         job_role_id=request.job_role_id,
@@ -74,10 +97,27 @@ def start_interview(
         db.add(interview)
         db.flush()
 
+        rag_chunks = retrieve_relevant_chunks(
+            query=f"{job_role.name} technical interview concepts topics",
+            top_k=15,
+            job_role=knowledge_role,
+        )
+
+        context = "\n\n".join(
+            chunk["text"]
+            for chunk in rag_chunks
+        )
+
+        if not context.strip():
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="No relevant knowledge found for the selected job role",
+            )
+
         ai_result = generate_interview_questions(
             job_role=job_role.name,
-            number_of_questions=5,
-            difficulty="Medium",
+            context=context,
+            number_of_questions=8,
         )
 
         if not ai_result or "questions" not in ai_result:
@@ -88,7 +128,7 @@ def start_interview(
 
         questions = ai_result["questions"]
 
-        if len(questions) != 5:
+        if len(questions) != 8:
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="AI did not generate the required number of questions",
@@ -99,10 +139,16 @@ def start_interview(
                 "question_text",
                 "category",
                 "difficulty",
+                "question_type",
+                "options",
+                "correct_answer",
                 "expected_answer",
             ]
 
-            if not all(field in question for field in required_fields):
+            if not all(
+                field in question
+                for field in required_fields
+            ):
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="AI generated an invalid question format",
@@ -113,6 +159,9 @@ def start_interview(
                 question_text=question["question_text"],
                 category=question["category"],
                 difficulty=question["difficulty"],
+                question_type=question["question_type"],
+                options=question["options"],
+                correct_answer=question["correct_answer"],
                 expected_answer=question["expected_answer"],
             )
 
@@ -127,11 +176,18 @@ def start_interview(
         db.rollback()
         raise
 
-    except Exception:
+    except Exception as e:
         db.rollback()
+        print(
+            f"INTERVIEW CREATION ERROR: "
+            f"{type(e).__name__}: {e}"
+        )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Failed to create interview",
+            detail=(
+                f"Failed to create interview: "
+                f"{type(e).__name__}: {e}"
+            ),
         )
 
 
@@ -238,7 +294,20 @@ def finish_interview(
     if unanswered:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"All questions must be answered. Unanswered question IDs: {unanswered}",
+            detail=(
+                f"All questions must be answered. "
+                f"Unanswered question IDs: {unanswered}"
+            ),
+        )
+
+    role_name = interview.job_role.name.strip().lower()
+
+    knowledge_role = knowledge_role_map.get(role_name)
+
+    if knowledge_role is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"No knowledge base configured for job role: {interview.job_role.name}",
         )
 
     try:
@@ -255,12 +324,24 @@ def finish_interview(
                 evaluations.append(existing_evaluation)
                 continue
 
+            rag_chunks = retrieve_relevant_chunks(
+                query=question.question_text,
+                top_k=5,
+                job_role=knowledge_role,
+            )
+
+            context = "\n\n".join(
+                chunk["text"]
+                for chunk in rag_chunks
+            )
+
             result = evaluate_answer(
                 question=question.question_text,
                 expected_answer=question.expected_answer or "",
                 candidate_answer=question.candidate_answer or "",
                 category=question.category,
                 difficulty=question.difficulty,
+                context=context,
             )
 
             evaluation = Evaluation(
@@ -288,20 +369,29 @@ def finish_interview(
                 detail="No evaluations available",
             )
 
-        overall_score = sum(
-            evaluation.overall_score
-            for evaluation in evaluations
-        ) / len(evaluations)
+        overall_score = (
+            sum(
+                evaluation.overall_score
+                for evaluation in evaluations
+            )
+            / len(evaluations)
+        )
 
-        technical_score = sum(
-            evaluation.technical_score
-            for evaluation in evaluations
-        ) / len(evaluations)
+        technical_score = (
+            sum(
+                evaluation.technical_score
+                for evaluation in evaluations
+            )
+            / len(evaluations)
+        )
 
-        communication_score = sum(
-            evaluation.communication_score
-            for evaluation in evaluations
-        ) / len(evaluations)
+        communication_score = (
+            sum(
+                evaluation.communication_score
+                for evaluation in evaluations
+            )
+            / len(evaluations)
+        )
 
         final_report = db.scalar(
             select(FinalReport).where(

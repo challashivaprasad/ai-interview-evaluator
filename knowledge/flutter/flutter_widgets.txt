@@ -1,0 +1,51 @@
+Flutter Widgets and State Management
+
+State:
+State represents information that can change during the lifetime of a widget.
+
+setState:
+setState tells Flutter that the state of a StatefulWidget has changed and that the widget should rebuild.
+
+Example:
+
+setState(() {
+    counter++;
+});
+
+TextField:
+TextField allows users to enter text.
+
+TextEditingController:
+A TextEditingController can be used to control and retrieve text from a TextField.
+
+Form:
+Form provides a container for grouping and validating form fields.
+
+Form Validation:
+Flutter forms can use validator functions to validate user input.
+
+FutureBuilder:
+FutureBuilder builds UI based on the state of a Future.
+
+Common states include:
+waiting
+active
+done
+
+Provider:
+Provider is a state management approach commonly used in Flutter applications.
+
+API Integration:
+Flutter applications can communicate with backend APIs using HTTP requests.
+
+Typical architecture:
+
+Flutter UI
+    ↓
+Service
+    ↓
+HTTP API
+    ↓
+FastAPI Backend
+    ↓
+Database

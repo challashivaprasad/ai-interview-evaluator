@@ -17,6 +17,7 @@ def evaluate_answer(
     candidate_answer: str,
     category: str,
     difficulty: str,
+    context: str = "",
 ):
 
     prompt = f"""
@@ -38,6 +39,19 @@ Expected Answer:
 
 Candidate Answer:
 {candidate_answer}
+
+Knowledge Context:
+{context}
+
+Use the Knowledge Context as an additional technical reference.
+
+Evaluate the candidate's answer based on:
+
+1. Technical accuracy
+2. Relevance to the question
+3. Completeness of the answer
+4. Clarity of explanation
+5. Communication quality
 
 Give scores from 0 to 100 for:
 
@@ -78,7 +92,10 @@ Use exactly this format:
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an objective interview evaluator. Return only valid JSON.",
+                    "content": (
+                        "You are an objective technical interview evaluator. "
+                        "Return only valid JSON."
+                    ),
                 },
                 {
                     "role": "user",
@@ -96,7 +113,12 @@ Use exactly this format:
         content = content.strip()
 
         if content.startswith("```"):
-            content = content.replace("```json", "").replace("```", "").strip()
+            content = (
+                content
+                .replace("```json", "")
+                .replace("```", "")
+                .strip()
+            )
 
         result = json.loads(content)
 
@@ -161,4 +183,4 @@ Use exactly this format:
 
     result["overall_score"] = round(calculated_overall, 2)
 
-    return result   
+    return result

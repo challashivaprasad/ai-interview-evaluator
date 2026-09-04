@@ -1,0 +1,60 @@
+SQL Basics
+
+SQL stands for Structured Query Language.
+
+SQL is used to create, retrieve, update, and delete data in relational databases.
+
+SELECT:
+Used to retrieve data.
+
+Example:
+SELECT * FROM users;
+
+INSERT:
+Used to insert data.
+
+Example:
+INSERT INTO users (name, email)
+VALUES ('Shiva', 'shiva@gmail.com');
+
+UPDATE:
+Used to modify existing data.
+
+Example:
+UPDATE users
+SET name = 'Shiva Prasad'
+WHERE id = 1;
+
+DELETE:
+Used to remove data.
+
+Example:
+DELETE FROM users
+WHERE id = 1;
+
+WHERE:
+Filters rows based on a condition.
+
+ORDER BY:
+Sorts query results.
+
+GROUP BY:
+Groups rows based on one or more columns.
+
+HAVING:
+Filters grouped results.
+
+PRIMARY KEY:
+A primary key uniquely identifies a row.
+
+FOREIGN KEY:
+A foreign key creates a relationship between tables.
+
+UNIQUE:
+A unique constraint prevents duplicate values.
+
+NOT NULL:
+A NOT NULL constraint requires a value.
+
+JOIN:
+A JOIN combines rows from multiple tables based on a related column.

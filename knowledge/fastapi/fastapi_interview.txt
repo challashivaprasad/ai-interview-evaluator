@@ -1,0 +1,32 @@
+FastAPI Interview Topics
+
+Common FastAPI interview topics include:
+
+1. What is FastAPI?
+2. Advantages of FastAPI.
+3. FastAPI versus Flask.
+4. Pydantic models.
+5. Dependency injection.
+6. APIRouter.
+7. Middleware.
+8. Authentication.
+9. JWT authentication.
+10. OAuth2.
+11. HTTP status codes.
+12. Request validation.
+13. Response models.
+14. Async endpoints.
+15. Exception handling.
+16. CORS.
+17. Database integration.
+18. SQLAlchemy.
+19. API documentation.
+20. OpenAPI.
+
+Example Interview Question:
+
+What is dependency injection in FastAPI?
+
+Expected Answer:
+
+Dependency injection allows an endpoint to receive required functionality or resources through dependencies instead of creating them directly inside the endpoint. FastAPI provides this functionality through Depends.

@@ -3,12 +3,13 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
-
-
 class QuestionAnswerCreate(BaseModel):
     question_text: str
     category: str
     difficulty: str
+    question_type: str = "descriptive"
+    options: list[str] | None = None
+    correct_answer: str | None = None
     expected_answer: str | None = None
 
 
@@ -22,6 +23,9 @@ class QuestionAnswerResponse(BaseModel):
     question_text: str
     category: str
     difficulty: str
+    question_type: str
+    options: list[str] | None
+    correct_answer: str | None
     expected_answer: str | None
     candidate_answer: str | None
     submitted_at: datetime | None

@@ -1,0 +1,52 @@
+Advanced Python
+
+List Comprehension:
+List comprehension provides a concise way to create lists.
+
+Example:
+squares = [x * x for x in range(10)]
+
+Lambda:
+A lambda is an anonymous function.
+
+Example:
+add = lambda a, b: a + b
+
+Decorator:
+A decorator is a function that modifies or extends the behavior of another function.
+
+Generator:
+A generator produces values lazily using yield.
+
+Example:
+def numbers():
+    yield 1
+    yield 2
+    yield 3
+
+Iterator:
+An iterator is an object that produces values one at a time using the iterator protocol.
+
+Module:
+A module is a Python file containing code such as functions, classes, and variables.
+
+Package:
+A package is a collection of related Python modules.
+
+Virtual Environment:
+A virtual environment provides an isolated Python environment for a project.
+
+Type Hints:
+Type hints allow developers to specify expected types for variables, parameters, and return values.
+
+Example:
+def add(a: int, b: int) -> int:
+    return a + b
+
+Async Programming:
+Python supports asynchronous programming using async and await.
+
+Example:
+async def get_data():
+    result = await some_operation()
+    return result

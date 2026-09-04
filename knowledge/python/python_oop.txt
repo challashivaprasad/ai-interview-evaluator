@@ -1,0 +1,45 @@
+Python Object-Oriented Programming
+
+Object-oriented programming is a programming approach based on classes and objects.
+
+Class:
+A class is a blueprint for creating objects.
+
+Object:
+An object is an instance of a class.
+
+Example:
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+student = Student("Shiva")
+
+Encapsulation:
+Encapsulation is the concept of combining data and methods inside a class and controlling access to the internal state.
+
+Inheritance:
+Inheritance allows one class to acquire properties and methods from another class.
+
+Example:
+class Animal:
+    def speak(self):
+        print("Animal sound")
+
+class Dog(Animal):
+    pass
+
+Polymorphism:
+Polymorphism allows different objects to provide different implementations of the same operation.
+
+Abstraction:
+Abstraction hides unnecessary implementation details and exposes only the required functionality.
+
+Constructor:
+In Python, __init__ is commonly used as the constructor method to initialize an object.
+
+self:
+The self parameter refers to the current instance of a class.
+
+Method:
+A method is a function defined inside a class.

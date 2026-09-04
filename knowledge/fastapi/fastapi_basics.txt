@@ -1,0 +1,67 @@
+FastAPI Basics
+
+FastAPI is a modern Python web framework for building APIs.
+
+FastAPI is based on Python type hints and provides automatic API documentation.
+
+Application:
+
+A FastAPI application can be created using:
+
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def root():
+    return {"message": "Hello World"}
+
+Path Operation:
+A path operation defines how an API responds to a specific HTTP method and URL path.
+
+Common HTTP methods include:
+GET
+POST
+PUT
+PATCH
+DELETE
+
+GET:
+GET is commonly used to retrieve data.
+
+POST:
+POST is commonly used to create data.
+
+PUT:
+PUT is commonly used to replace existing data.
+
+PATCH:
+PATCH is commonly used to partially update data.
+
+DELETE:
+DELETE is used to remove data.
+
+Pydantic:
+FastAPI commonly uses Pydantic models for request validation and response schemas.
+
+Example:
+
+from pydantic import BaseModel
+
+class UserCreate(BaseModel):
+    name: str
+    email: str
+
+Dependency Injection:
+FastAPI provides dependency injection through the Depends function.
+
+Example:
+
+from fastapi import Depends
+
+def get_database():
+    pass
+
+@app.get("/users")
+def users(db = Depends(get_database)):
+    return []

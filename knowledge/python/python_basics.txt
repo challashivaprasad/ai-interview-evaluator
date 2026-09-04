@@ -1,0 +1,75 @@
+Python Basics
+
+Python is a high-level, interpreted, general-purpose programming language.
+
+Variables:
+A variable is a name that refers to a value. Python does not require explicit variable type declarations.
+
+Example:
+name = "Shiva"
+age = 22
+salary = 50000.50
+
+Python Data Types:
+Common built-in data types include int, float, str, bool, list, tuple, set, and dict.
+
+Integer:
+An integer represents a whole number.
+
+Float:
+A float represents a number containing a decimal point.
+
+String:
+A string represents a sequence of characters.
+
+Boolean:
+A Boolean contains either True or False.
+
+List:
+A list is an ordered and mutable collection. It can contain duplicate values.
+
+Example:
+numbers = [10, 20, 30, 20]
+
+Tuple:
+A tuple is an ordered and immutable collection.
+
+Example:
+coordinates = (10, 20)
+
+Set:
+A set is an unordered collection of unique values.
+
+Example:
+numbers = {1, 2, 3}
+
+Dictionary:
+A dictionary stores data as key-value pairs.
+
+Example:
+student = {
+    "name": "Shiva",
+    "age": 22
+}
+
+Conditional Statements:
+Python supports if, elif, and else statements.
+
+Loops:
+Python provides for and while loops for repeated execution.
+
+Functions:
+A function is a reusable block of code designed to perform a particular task.
+
+Example:
+def add(a, b):
+    return a + b
+
+Exception Handling:
+Python uses try, except, else, and finally to handle exceptions.
+
+Example:
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("Cannot divide by zero")

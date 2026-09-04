@@ -1,0 +1,36 @@
+Python Interview Topics
+
+Common Python interview topics include:
+
+1. Difference between list and tuple.
+2. Difference between list, set, and dictionary.
+3. Mutable and immutable objects.
+4. Shallow copy and deep copy.
+5. == versus is.
+6. Python memory management.
+7. Garbage collection.
+8. Exception handling.
+9. Decorators.
+10. Generators.
+11. Iterators.
+12. List comprehensions.
+13. Lambda functions.
+14. Object-oriented programming.
+15. Inheritance.
+16. Polymorphism.
+17. Encapsulation.
+18. Abstraction.
+19. Context managers.
+20. Virtual environments.
+21. Modules and packages.
+22. Type hints.
+23. Async and await.
+24. Threading and multiprocessing.
+
+Example Interview Question:
+
+What is the difference between a list and a tuple?
+
+Expected Answer:
+
+A list is ordered and mutable, meaning its elements can be changed after creation. A tuple is ordered and immutable, meaning its elements cannot be changed after creation.

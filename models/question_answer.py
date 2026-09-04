@@ -1,13 +1,12 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, String, Text, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
 
 class QuestionAnswer(Base):
-
     __tablename__ = "question_answers"
 
     id: Mapped[int] = mapped_column(
@@ -33,6 +32,22 @@ class QuestionAnswer(Base):
     difficulty: Mapped[str] = mapped_column(
         String(30),
         nullable=False,
+    )
+
+    question_type: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+        default="descriptive",
+    )
+
+    options: Mapped[list | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
+    correct_answer: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
     )
 
     expected_answer: Mapped[str | None] = mapped_column(

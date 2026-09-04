@@ -1,0 +1,69 @@
+FastAPI API Development
+
+REST API:
+A REST API exposes resources through HTTP endpoints.
+
+Typical API structure:
+
+GET /users
+GET /users/{user_id}
+POST /users
+PUT /users/{user_id}
+DELETE /users/{user_id}
+
+Status Codes:
+
+200:
+The request was successful.
+
+201:
+A resource was successfully created.
+
+400:
+The request was invalid.
+
+401:
+Authentication is required or credentials are invalid.
+
+403:
+The authenticated user does not have permission.
+
+404:
+The requested resource was not found.
+
+409:
+The request conflicts with the current state.
+
+422:
+The request data failed validation.
+
+500:
+An unexpected server error occurred.
+
+HTTPException:
+FastAPI provides HTTPException for returning HTTP errors.
+
+Example:
+
+from fastapi import HTTPException
+
+raise HTTPException(
+    status_code=404,
+    detail="User not found"
+)
+
+Authentication:
+FastAPI applications can implement authentication using OAuth2, JWT tokens, API keys, or other authentication mechanisms.
+
+Middleware:
+Middleware can process requests and responses before they reach the endpoint or after the endpoint returns a response.
+
+Router:
+APIRouter allows endpoints to be organized into separate modules.
+
+Example:
+
+router = APIRouter(
+    prefix="/users",
+    tags=["Users"]
+)

@@ -1,0 +1,32 @@
+SQL Interview Topics
+
+Common SQL interview topics include:
+
+1. Primary key.
+2. Foreign key.
+3. Unique constraint.
+4. NOT NULL constraint.
+5. JOINs.
+6. INNER JOIN.
+7. LEFT JOIN.
+8. RIGHT JOIN.
+9. GROUP BY.
+10. HAVING.
+11. ORDER BY.
+12. Indexes.
+13. Normalization.
+14. Transactions.
+15. ACID properties.
+16. Subqueries.
+17. Common Table Expressions.
+18. Aggregate functions.
+19. Database relationships.
+20. Query optimization.
+
+Example Interview Question:
+
+What is the difference between WHERE and HAVING?
+
+Expected Answer:
+
+WHERE filters individual rows before grouping, while HAVING filters grouped results after GROUP BY is applied.
