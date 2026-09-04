@@ -6,6 +6,8 @@ from routers.auth import router as auth_router
 from routers.interview import router as interview_router
 from routers.question_answer import router as question_answer_router
 
+from routers.chatbot import router as chatbot_router
+
 from routers.admin import router as admin_router
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers.rag import router as rag_router
@@ -61,3 +63,4 @@ app.include_router(interview_router)
 app.include_router(question_answer_router)
 app.include_router(admin_router)
 app.include_router(rag_router)
+app.include_router(chatbot_router)
