@@ -10,6 +10,7 @@ dependencies = [
     "email-validator==2.2.0",
     "fastapi>=0.116",
     "groq>=1.7.0",
+    "mcp[cli]>=2.2.0",
     "passlib[bcrypt]>=1.7.4",
     "pinecone>=9.1.0",
     "psycopg[binary]==3.3.4",
